@@ -1,0 +1,35 @@
+name: lms-project
+
+services:
+  mysql:
+    image: mysql:8.0.44
+    container_name: lms-project-mysql
+    restart: unless-stopped
+
+    ports:
+      - "3309:3306"
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ROOT
+      MYSQL_DATABASE: lms_project_db
+      TZ: Asia/Ho_Chi_Minh
+
+    volumes:
+      - lms_project_mysql_data:/var/lib/mysql
+
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  lms_project_mysql_data:
+    name: lms_project_mysql_data
